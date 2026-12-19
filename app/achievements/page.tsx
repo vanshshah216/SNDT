@@ -1,3 +1,4 @@
+
 'use client'
 
 import Link from 'next/link'
@@ -12,7 +13,7 @@ type Achievement = {
   category: string
   short_description: string
   student_name: string
-  date: string
+  date: string | null
   image_url: string
 }
 
@@ -72,8 +73,8 @@ export default function AchievementsPage() {
             <button
               onClick={() => setSelectedCategory(null)}
               className={`px-3 py-1.5 rounded-full text-sm font-medium transition ${
-                !selectedCategory 
-                  ? 'bg-primary text-white' 
+                !selectedCategory
+                  ? 'bg-primary text-white'
                   : 'bg-muted text-foreground hover:bg-muted/80'
               }`}
             >
@@ -110,17 +111,19 @@ export default function AchievementsPage() {
             >
 
               {/* Image */}
-              <div className="relative h-32 overflow-hidden bg-gray-200">
-                <img
-                  src={achievement.image_url}
-                  alt={achievement.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
-                />
-
-                <div className="absolute top-2 right-2 bg-primary text-white text-xs font-bold px-2 py-0.5 rounded">
-                  {achievement.category}
-                </div>
+              <div className="relative h-32 overflow-hidden bg-gray-100 flex items-center justify-center">
+                {achievement.image_url ? (
+                  <img
+                    src={achievement.image_url}
+                    alt={achievement.title}
+                    loading="lazy"
+                    className="w-full h-full object-contain transition duration-500"
+                  />
+                ) : (
+                  <span className="text-xs text-gray-400">
+                    No image available
+                  </span>
+                )}
               </div>
 
               {/* Content */}
@@ -135,15 +138,21 @@ export default function AchievementsPage() {
                 </p>
 
                 <div className="border-t border-border pt-2">
-                  <p className="text-xs font-semibold mb-1">
-                    {achievement.student_name}
-                  </p>
+                  {achievement.student_name && (
+                    <p className="text-xs font-semibold mb-1">
+                      {achievement.student_name}
+                    </p>
+                  )}
 
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span className="flex items-center gap-0.5">
-                      <Calendar size={12} />
-                      {new Date(achievement.date).toLocaleDateString()}
-                    </span>
+                    {achievement.date ? (
+                      <span className="flex items-center gap-0.5">
+                        <Calendar size={12} />
+                        {new Date(achievement.date).toLocaleDateString('en-GB')}
+                      </span>
+                    ) : (
+                      <span></span>
+                    )}
 
                     <span className="text-secondary font-semibold">
                       View

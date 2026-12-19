@@ -1,3 +1,4 @@
+
 'use client'
 
 import Link from 'next/link'
@@ -11,13 +12,13 @@ interface AchievementRow {
   id: string
   title: string
   category?: string
-  student_name?: string
-  student_class?: string
-  date?: string
-  recognition?: string
-  image_url?: string
-  full_description?: string
-  impact?: string
+  student_name?: string | null
+  student_class?: string | null
+  date?: string | null
+  recognition?: string | null
+  image_url?: string | null
+  full_description?: string | null
+  impact?: string | null
 }
 
 export default function AchievementDetailPage() {
@@ -35,8 +36,6 @@ export default function AchievementDetailPage() {
   }, [params])
 
   async function fetchData(id: string) {
-    // These four queries only depend on `id`, not on each other's results,
-    // so they're run concurrently instead of as sequential round-trips.
     const [mainRes, galleryRes, skillsRes, relatedRes] = await Promise.all([
       supabase.from('achievements').select('*').eq('id', id).single(),
       supabase.from('achievement_gallery').select('image_url').eq('achievement_id', id),
@@ -47,7 +46,7 @@ export default function AchievementDetailPage() {
     if (!mainRes.data) return
 
     setAchievement(mainRes.data)
-    setGallery((galleryRes.data || []).map((x: { image_url: string }) => x.image_url))
+    setGallery((galleryRes.data || []).map((x: { image_url: string }) => x.image_url).filter(Boolean))
     setSkills((skillsRes.data || []).map((x: { skill: string }) => x.skill))
     setRelated(relatedRes.data || [])
   }
@@ -76,25 +75,34 @@ export default function AchievementDetailPage() {
             {/* IMAGE + GALLERY */}
             <div className="lg:col-span-2">
 
-              <div className="aspect-video rounded-lg overflow-hidden mb-4 border">
-                <img
-                  src={achievement.image_url}
-                  className="w-full h-full object-cover"
-                />
+              <div className="aspect-video rounded-lg overflow-hidden mb-4 border bg-gray-100 flex items-center justify-center">
+                {achievement.image_url ? (
+                  <img
+                    src={achievement.image_url}
+                    alt={achievement.title}
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <span className="text-sm text-gray-400">
+                    No image available
+                  </span>
+                )}
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
-                {gallery.map((img, idx) => (
-                  <div key={idx} className="h-20 overflow-hidden rounded border">
-                    <img
-                      src={img}
-                      alt={`Gallery ${idx + 1}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover hover:scale-105 transition"
-                    />
-                  </div>
-                ))}
-              </div>
+              {gallery.length > 0 && (
+                <div className="grid grid-cols-4 gap-2">
+                  {gallery.map((img, idx) => (
+                    <div key={idx} className="h-20 overflow-hidden rounded border bg-gray-100 flex items-center justify-center">
+                      <img
+                        src={img}
+                        alt={`Gallery ${idx + 1}`}
+                        loading="lazy"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
 
             </div>
 
@@ -103,39 +111,56 @@ export default function AchievementDetailPage() {
               <div className="bg-white rounded-lg p-5 border shadow-sm space-y-4">
 
                 <div>
-                  <div className="bg-secondary/20 text-primary px-2 py-1 text-xs rounded inline-block mb-2">
-                    {achievement.category}
-                  </div>
+                  {achievement.category && (
+                    <div className="bg-secondary/20 text-primary px-2 py-1 text-xs rounded inline-block mb-2">
+                      {achievement.category}
+                    </div>
+                  )}
 
                   <h1 className="text-xl font-bold">
                     {achievement.title}
                   </h1>
                 </div>
 
-                <div>
-                  <p className="text-xs uppercase">Student Achiever</p>
-                  <p className="font-bold">{achievement.student_name}</p>
-                  <p className="text-xs">Class of {achievement.student_class}</p>
-                </div>
+                {(achievement.student_name || achievement.student_class) && (
+                  <div>
+                    {achievement.student_name && (
+                      <>
+                        <p className="text-xs uppercase">Student Achiever</p>
+                        <p className="font-bold">{achievement.student_name}</p>
+                      </>
+                    )}
 
-                <div className="flex gap-2 text-sm">
-                  <Calendar size={16} />
-                  {achievement.date ? new Date(achievement.date).toDateString() : ''}
-                </div>
+                    {achievement.student_class && (
+                      <p className="text-xs">Class of {achievement.student_class}</p>
+                    )}
+                  </div>
+                )}
 
-                <div className="flex gap-2 text-sm">
-                  <Award size={16} />
-                  {achievement.recognition}
-                </div>
+                {achievement.date && (
+                  <div className="flex gap-2 text-sm">
+                    <Calendar size={16} />
+                    {new Date(achievement.date).toDateString()}
+                  </div>
+                )}
+
+                {achievement.recognition && (
+                  <div className="flex gap-2 text-sm">
+                    <Award size={16} />
+                    {achievement.recognition}
+                  </div>
+                )}
 
                 {/* SKILLS */}
-                <div className="flex flex-wrap gap-2">
-                  {skills.map((s) => (
-                    <span key={s} className="bg-secondary/20 text-primary px-2 py-1 text-xs rounded">
-                      {s}
-                    </span>
-                  ))}
-                </div>
+                {skills.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {skills.map((s) => (
+                      <span key={s} className="bg-secondary/20 text-primary px-2 py-1 text-xs rounded">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
               </div>
             </div>
@@ -149,22 +174,26 @@ export default function AchievementDetailPage() {
 
         <div className="lg:col-span-2 space-y-8">
 
-          <div>
-            <h2 className="text-xl font-bold mb-3">Overview</h2>
-            <p className="text-sm">
-              {achievement.full_description}
-            </p>
-          </div>
-
-          <div className="bg-secondary/10 p-5 border rounded">
-            <div className="flex gap-2 mb-2">
-              <BookOpen size={20} />
-              <h2 className="font-bold">Impact & Recognition</h2>
+          {achievement.full_description && (
+            <div>
+              <h2 className="text-xl font-bold mb-3">Overview</h2>
+              <p className="text-sm">
+                {achievement.full_description}
+              </p>
             </div>
-            <p className="text-sm">
-              {achievement.impact}
-            </p>
-          </div>
+          )}
+
+          {achievement.impact && (
+            <div className="bg-secondary/10 p-5 border rounded">
+              <div className="flex gap-2 mb-2">
+                <BookOpen size={20} />
+                <h2 className="font-bold">Impact & Recognition</h2>
+              </div>
+              <p className="text-sm">
+                {achievement.impact}
+              </p>
+            </div>
+          )}
 
         </div>
 
@@ -173,8 +202,14 @@ export default function AchievementDetailPage() {
           <div className="bg-white border p-4 rounded">
             <h3 className="font-bold mb-3">Key Highlights</h3>
 
-            <p>• Excellence in {achievement.category}</p>
-            <p>• {achievement.recognition}</p>
+            {achievement.category && (
+              <p>• Excellence in {achievement.category}</p>
+            )}
+
+            {achievement.recognition && (
+              <p>• {achievement.recognition}</p>
+            )}
+
             <p>• Skill development & growth</p>
           </div>
 
@@ -189,16 +224,31 @@ export default function AchievementDetailPage() {
       </div>
 
       {/* RELATED */}
-      <section className="bg-gray-50 py-8">
-        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-4">
-          {related.map((item) => (
-            <Link key={item.id} href={`/achievements/${item.id}`}>
-              <img src={item.image_url} alt={item.title} loading="lazy" className="h-32 w-full object-cover rounded" />
-              <p className="text-sm font-bold mt-1">{item.title}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {related.length > 0 && (
+        <section className="bg-gray-50 py-8">
+          <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-4">
+            {related.map((item) => (
+              <Link key={item.id} href={`/achievements/${item.id}`}>
+                <div className="h-32 w-full bg-gray-100 rounded overflow-hidden flex items-center justify-center">
+                  {item.image_url ? (
+                    <img
+                      src={item.image_url}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-xs text-gray-400">
+                      No image available
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm font-bold mt-1">{item.title}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <footer className="bg-gray-900 text-white py-6 text-center text-xs">
         © 2024 SNDT Women's University

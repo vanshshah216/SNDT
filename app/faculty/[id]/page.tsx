@@ -1,3 +1,4 @@
+
 'use client'
 
 import Link from 'next/link'
@@ -45,8 +46,6 @@ export default function FacultyDetailPage() {
 
   async function fetchAllData(id: string) {
     try {
-      // All five queries only depend on `id`, not on each other's results,
-      // so they're run concurrently instead of as sequential round-trips.
       const [facultyRes, researchRes, awardsRes, coursesRes, tagsRes] = await Promise.all([
         supabase.from('faculty').select('*').eq('id', id).single(),
         supabase.from('faculty_research').select('title').eq('faculty_id', id),
@@ -102,12 +101,22 @@ export default function FacultyDetailPage() {
 
           <div className="grid md:grid-cols-3 gap-8">
 
-            {/* IMAGE */}
+            {/* IMAGE - FULL PHOTO WITHOUT CROPPING */}
             <div className="flex justify-center">
-              <img
-                src={faculty.image_url}
-                className="w-64 h-64 object-cover rounded-2xl shadow"
-              />
+              <div className="w-64 h-64 rounded-2xl shadow bg-gray-100 flex items-center justify-center overflow-hidden">
+                {faculty.image_url ? (
+                  <img
+                    src={faculty.image_url}
+                    alt={faculty.name}
+                    loading="lazy"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <span className="text-sm text-gray-400">
+                    No image available
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* INFO */}

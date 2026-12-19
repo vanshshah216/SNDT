@@ -47,10 +47,11 @@ async function getTestimonials(): Promise<TestimonialType[]> {
     const { data, error } = await supabase
       .from('testimonials')
       .select('name, program, company, testimonial')
+      .eq('approved', true)
       .order('sort_order', { ascending: true })
 
-    if (error || !data?.length) return FALLBACK_TESTIMONIALS
-    return data
+    if (error) return FALLBACK_TESTIMONIALS
+    return data ?? []
   } catch {
     return FALLBACK_TESTIMONIALS
   }
@@ -66,7 +67,7 @@ export default async function AboutPage() {
       <section className="bg-primary text-white py-20">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <h1 className="text-5xl font-bold mb-4">About SNDT</h1>
-          <p className="text-xl text-gray-100">A legacy of empowering women through education since 1916</p>
+          <p className="text-xl text-gray-100">A legacy of empowering women through education since 1951</p>
         </div>
       </section>
 
@@ -77,18 +78,29 @@ export default async function AboutPage() {
             <div>
               <h2 className="text-4xl font-bold mb-6 text-primary">A Century of Excellence</h2>
               <p className="text-foreground mb-4 leading-relaxed">
-                Founded in 1916 by Savitribai Phule and Dhondo Kedar Vaidya, SNDT Women's University was established as India's first institution of higher learning dedicated exclusively to women. What began as a visionary response to the educational needs of women has evolved into a premier university recognized nationally and internationally.
+               Inspired by the visionary ideals of Bharat Ratna Maharshi Dhondo Keshav Karve, the Shreemati Nathibai Damodar Thackersey (SNDT) Women's University was established in 1916 with the mission of empowering women through education. Guided by the belief that women's education is essential to the progress of society, the University has nurtured generations of women through knowledge, creativity and intellectual growth.
               </p>
               <p className="text-foreground mb-4 leading-relaxed">
-                Over more than a century, SNDT has expanded its reach, with campuses across India and a network of 50,000+ accomplished alumni who have contributed significantly to society across various fields.
+               
+The Gujarati Department (Undergraduate and Postgraduate) was established in 1951, while the Postgraduate Department became independent in 1984, with Shri Himmatlal Anjaria as its first Head. The Department has since been enriched by the contributions of distinguished scholars, poets, critics and academicians, including Ramnarayan Vishwanath Pathak, Sundarji Betai, Anasuyaben Trivedi and Dr. Suresh Dalal.
               </p>
-              <p className="text-foreground leading-relaxed">
-                Today, we continue our mission to provide transformative education that empowers women to become leaders, innovators, and agents of change in their communities and the world.
+              <p className="text-foreground mb-4 leading-relaxed">
+               
+Under their leadership, the Department developed a strong tradition of teaching, literary activities, publications and research. The establishment of the UGC-supported SAP-DRS research project in 1997 further strengthened its academic and research endeavours.
+              </p>
+
+              <p className="text-foreground mb-4 leading-relaxed">
+               
+Carrying forward this rich legacy, successive heads, including Dr. Nalini Madgaonkar, Dr. Nutan Jani, Dr. Satyadev Tripathi and Dr. Vibhutiben Patel, have contributed to its continued growth.
+              </p>
+              <p className="text-foreground mb-4 leading-relaxed">
+               
+Today, the Department remains committed to preserving Gujarati literary heritage, encouraging research and fostering intercultural literary exchange, carrying forward its legacy with renewed vision and dedication.
               </p>
             </div>
             <div className="bg-gradient-to-b from-secondary/20 to-transparent rounded-lg h-96 flex items-center justify-center">
               <div className="text-center">
-                <div className="text-6xl font-bold text-secondary mb-2">100+</div>
+                <div className="text-6xl font-bold text-secondary mb-2">75+</div>
                 <div className="text-xl text-primary font-semibold">Years of Legacy</div>
               </div>
             </div>
@@ -112,10 +124,10 @@ export default async function AboutPage() {
               <div className="flex items-center">
                 <div className="w-1/2 pr-12 text-right">
                   <div className="animate-fade-in-left">
-                    <h3 className="text-3xl font-bold text-primary mb-2">1916</h3>
-                    <p className="text-lg text-primary font-semibold mb-2">Founded by Maharshi Dhondo Keshav Karve</p>
+                    <h3 className="text-3xl font-bold text-primary mb-2">1951</h3>
+                    <p className="text-lg text-primary font-semibold mb-2">Establishment of the Department</p>
                     <p className="text-foreground text-sm leading-relaxed">
-                      SNDT Women's University was established as India's first institution dedicated exclusively to women's higher education, pioneering women's empowerment through education.
+                      The Gujarati Department's journey is a testament to its enduring commitment to the promotion of Gujarati language and literature, academic excellence, and research. Over the decades, the Department has witnessed significant milestones in its institutional growth, postgraduate education, research initiatives and scholarly achievements. The following timeline highlights the key milestones that have shaped its academic and literary legacy.
                     </p>
                   </div>
                 </div>
@@ -133,10 +145,10 @@ export default async function AboutPage() {
                 </div>
                 <div className="w-1/2 pl-12">
                   <div className="animate-fade-in-right">
-                    <h3 className="text-3xl font-bold text-primary mb-2">1951</h3>
-                    <p className="text-lg text-primary font-semibold mb-2">Granted University Status</p>
+                    <h3 className="text-3xl font-bold text-primary mb-2">1984</h3>
+                    <p className="text-lg text-primary font-semibold mb-2">Independent Postgraduate Department</p>
                     <p className="text-foreground text-sm leading-relaxed">
-                      Recognized as a full-fledged university with the authority to award degrees and establish departments across diverse academic disciplines.
+                      The Postgraduate Gujarati Department became an independent department, marking a significant milestone in its academic development.
                     </p>
                   </div>
                 </div>
@@ -146,11 +158,15 @@ export default async function AboutPage() {
               <div className="flex items-center">
                 <div className="w-1/2 pr-12 text-right">
                   <div className="animate-fade-in-left">
-                    <h3 className="text-3xl font-bold text-primary mb-2">1976</h3>
-                    <p className="text-lg text-primary font-semibold mb-2">Expanded to Multiple Campuses</p>
+                    <h3 className="text-3xl font-bold text-primary mb-2">1998-2018</h3>
+                    <p className="text-lg text-primary font-semibold mb-2">SAP-DRS – UGC Research Project</p>
                     <p className="text-foreground text-sm leading-relaxed">
-                      SNDT grew beyond its original campus, establishing presence in multiple cities to reach more women across India.
-                    </p>
+                      Feminism in Contemporary Prose and Its Relevance in the Modern Era was recognized as a SAP-DRS – UGC Research Project, highlighting the department's commitment to advancing research in Gujarati literature and its contemporary relevance.</p>
+
+                      <p>- Phase I: 1998–2006</p>
+<p>- Phase II: 2007–2012</p>
+<p>- Phase III: 2013–2018</p>
+                    
                   </div>
                 </div>
                 <div className="w-8 h-8 bg-secondary rounded-full border-4 border-white absolute left-1/2 transform -translate-x-1/2 flex items-center justify-center shadow-lg timeline-glow">
@@ -167,51 +183,22 @@ export default async function AboutPage() {
                 </div>
                 <div className="w-1/2 pl-12">
                   <div className="animate-fade-in-right">
-                    <h3 className="text-3xl font-bold text-primary mb-2">2000</h3>
-                    <p className="text-lg text-primary font-semibold mb-2">Launched Digital Learning Initiatives</p>
+                    <h3 className="text-3xl font-bold text-primary mb-2">2024–2025</h3>
+                    <p className="text-lg text-primary font-semibold mb-2">Recognition and Achievement</p>
                     <p className="text-foreground text-sm leading-relaxed">
-                      Embraced technology and established digital learning platforms to make education accessible to women across geographical boundaries.
+                      <span className="font-semibold">Jeevan Gaurav Puraskar</span>
+                      {" "}
+                      The Maharashtra Rajya Gujarati Sahitya Akademi conferred the Jeevan Gaurav Puraskar for 2024–2025, marking a significant recognition of literary contribution.
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Item 5 - Left */}
-              <div className="flex items-center">
-                <div className="w-1/2 pr-12 text-right">
-                  <div className="animate-fade-in-left">
-                    <h3 className="text-3xl font-bold text-primary mb-2">2016</h3>
-                    <p className="text-lg text-primary font-semibold mb-2">Celebrated 100 Years of Excellence</p>
-                    <p className="text-foreground text-sm leading-relaxed">
-                      Marked a century of continuous commitment to women's empowerment with enhanced research facilities, global partnerships, and expanded academic programs.
-                    </p>
-                  </div>
-                </div>
-                <div className="w-8 h-8 bg-secondary rounded-full border-4 border-white absolute left-1/2 transform -translate-x-1/2 flex items-center justify-center shadow-lg timeline-glow">
-                  <div className="w-3 h-3 bg-primary rounded-full" />
-                </div>
-                <div className="w-1/2" />
-              </div>
 
-              {/* Item 6 - Right */}
-              <div className="flex items-center">
-                <div className="w-1/2" />
-                <div className="w-8 h-8 bg-secondary rounded-full border-4 border-white absolute left-1/2 transform -translate-x-1/2 flex items-center justify-center shadow-lg timeline-glow">
-                  <div className="w-3 h-3 bg-primary rounded-full" />
-                </div>
-                <div className="w-1/2 pl-12">
-                  <div className="animate-fade-in-right">
-                    <h3 className="text-3xl font-bold text-primary mb-2">2026 & Beyond</h3>
-                    <p className="text-lg text-primary font-semibold mb-2">Innovating for the Future</p>
-                    <p className="text-foreground text-sm leading-relaxed">
-                      Continuing our mission with cutting-edge research, international collaborations, and pioneering programs that prepare women for tomorrow's challenges.
-                    </p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
+             
       </section>
 
       {/* Testimonials Section - Dual Row Infinite Scroll */}

@@ -1,3 +1,4 @@
+
 'use client'
 
 import Link from 'next/link'
@@ -6,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useEffect, useState } from 'react'
 
 interface FacultyMember {
-  id: number
+  id: string
   name: string
   designation: string
   type: string
@@ -15,12 +16,16 @@ interface FacultyMember {
   start_year?: number
 }
 
-function FacultyCard({ member }: { member: FacultyMember }) {
-  return (
-    <Link
-      href={`/faculty/${member.id}`}
-      className="group w-full max-w-[280px] bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col items-center text-center"
-    >
+// FACULTY CARD
+function FacultyCard({
+  member,
+  showDetails = true,
+}: {
+  member: FacultyMember
+  showDetails?: boolean
+}) {
+  const cardContent = (
+    <>
       {/* IMAGE */}
       <div className="w-28 h-28 mb-4">
         <img
@@ -36,33 +41,58 @@ function FacultyCard({ member }: { member: FacultyMember }) {
         {member.name}
       </h3>
 
-      {/* DESIGNATION */}
-      <p className="text-sm text-yellow-600 mt-1 text-center">
-        {member.designation}
-      </p>
+      {/* DETAILS - CURRENT FACULTY ONLY */}
+      {showDetails && (
+        <>
+          {/* DESIGNATION */}
+          <p className="text-sm text-yellow-600 mt-1 text-center">
+            {member.designation}
+          </p>
 
-      {/* DEGREE */}
-      {member.degree && (
-        <p className="text-xs text-gray-500 mt-1 text-center">
-          {member.degree}
-        </p>
+          {/* DEGREE */}
+          {member.degree && (
+            <p className="text-xs text-gray-500 mt-1 text-center">
+              {member.degree}
+            </p>
+          )}
+
+          {/* JOINING YEAR */}
+          {member.start_year && (
+            <p className="text-xs text-gray-400 mt-2">
+              Since {member.start_year}
+            </p>
+          )}
+
+          {/* VIEW PROFILE */}
+          <div className="mt-4 text-sm font-medium text-yellow-600 group-hover:tracking-wide transition-all">
+            View Profile →
+          </div>
+        </>
       )}
+    </>
+  )
 
-      {/* YEAR */}
-      {member.start_year && (
-        <p className="text-xs text-gray-400 mt-2">
-          Since {member.start_year}
-        </p>
-      )}
-
-      {/* CTA */}
-      <div className="mt-4 text-sm font-medium text-yellow-600 group-hover:tracking-wide transition-all">
-        View Profile →
+  // FORMER FACULTY - DISPLAY ONLY
+  if (!showDetails) {
+    return (
+      <div className="w-full max-w-[280px] bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col items-center text-center">
+        {cardContent}
       </div>
+    )
+  }
+
+  // CURRENT FACULTY - CLICKABLE PROFILE
+  return (
+    <Link
+      href={`/faculty/${member.id}`}
+      className="group w-full max-w-[280px] bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col items-center text-center"
+    >
+      {cardContent}
     </Link>
   )
 }
 
+// MAIN FACULTY PAGE
 export default function FacultyPage() {
   const supabase = createClient()
 
@@ -77,6 +107,7 @@ export default function FacultyPage() {
   async function fetchFaculty() {
     try {
       setLoading(true)
+      setError(null)
 
       const { data, error } = await supabase
         .from('faculty')
@@ -93,24 +124,47 @@ export default function FacultyPage() {
     }
   }
 
-  // FILTER
-  const currentFaculty = faculty.filter(f => f.type === 'current')
-  const formerFaculty = faculty.filter(f => f.type === 'former')
+  // FILTER FACULTY
+  const currentFaculty = faculty.filter(
+    (f) => f.type === 'current'
+  )
+
+  const formerFaculty = faculty.filter(
+    (f) => f.type === 'former'
+  )
+
+  // CUSTOM ORDER: KAVIT SIR -> DARSHNA OZA -> ANJALI MAM
+  const orderedCurrentFaculty = [...currentFaculty].sort((a, b) => {
+    const getPriority = (name: string) => {
+      const lowerName = name.toLowerCase()
+
+      if (lowerName.includes('kavit')) return 1
+      if (lowerName.includes('darsh')) return 2
+      if (lowerName.includes('anjali')) return 3
+
+      return 0
+    }
+
+    const priorityA = getPriority(a.name)
+    const priorityB = getPriority(b.name)
+
+    // Keep other faculty before these three
+    if (priorityA === 0 && priorityB === 0) return 0
+    if (priorityA === 0) return -1
+    if (priorityB === 0) return 1
+
+    return priorityA - priorityB
+  })
 
   return (
     <>
       <Navigation />
 
-      {/* HERO */}
-      <section className="py-16 text-center">
-        <h1 className="text-4xl font-bold text-gray-900">
-          Our Faculty
-        </h1>
-      </section>
-
       {/* ERROR */}
       {error && (
-        <p className="text-center text-red-500">{error}</p>
+        <p className="text-center text-red-500">
+          {error}
+        </p>
       )}
 
       {/* CONTENT */}
@@ -118,16 +172,20 @@ export default function FacultyPage() {
         <p className="text-center">Loading...</p>
       ) : (
         <>
-          {/* CURRENT */}
+          {/* CURRENT FACULTY */}
           <section className="py-12 bg-gray-50">
             <h2 className="text-3xl font-semibold text-center mb-10 text-gray-900">
               Current Faculty
             </h2>
 
             <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,280px))] justify-center gap-8 px-6 max-w-6xl mx-auto">
-              {currentFaculty.length > 0 ? (
-                currentFaculty.map((m) => (
-                  <FacultyCard key={m.id} member={m} />
+              {orderedCurrentFaculty.length > 0 ? (
+                orderedCurrentFaculty.map((m) => (
+                  <FacultyCard
+                    key={m.id}
+                    member={m}
+                    showDetails={true}
+                  />
                 ))
               ) : (
                 <p className="text-center col-span-full text-gray-500">
@@ -137,7 +195,7 @@ export default function FacultyPage() {
             </div>
           </section>
 
-          {/* FORMER */}
+          {/* FORMER FACULTY */}
           <section className="py-12">
             <h2 className="text-3xl font-semibold text-center mb-10 text-gray-900">
               Former Faculty
@@ -146,7 +204,11 @@ export default function FacultyPage() {
             <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,280px))] justify-center gap-8 px-6 max-w-6xl mx-auto">
               {formerFaculty.length > 0 ? (
                 formerFaculty.map((m) => (
-                  <FacultyCard key={m.id} member={m} />
+                  <FacultyCard
+                    key={m.id}
+                    member={m}
+                    showDetails={false}
+                  />
                 ))
               ) : (
                 <p className="text-center col-span-full text-gray-500">
@@ -158,6 +220,7 @@ export default function FacultyPage() {
         </>
       )}
 
+      {/* FOOTER */}
       <footer className="text-center py-10 text-gray-500">
         © SNDT
       </footer>

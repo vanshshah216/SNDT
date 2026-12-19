@@ -21,14 +21,18 @@ export default function HomePage() {
             <div className="text-secondary text-sm font-bold uppercase mb-2 tracking-wider">✦ Mission</div>
             <h2 className="text-3xl font-bold mb-4 text-primary">Our Mission</h2>
             <p className="text-foreground leading-relaxed">
-              To provide accessible, quality higher education to women, empowering them with interdisciplinary knowledge and skills to become independent contributors to society and catalysts for sustainable development and social change.
+              The Department of Gujarati is committed to promoting women's empowerment through entrepreneurial awareness, economic independence and self-reliance; nurturing their inherent creative, artistic and vocational skills; encouraging interdisciplinary learning and research; advancing the in-depth and critical study of Gujarati language and literature; and fostering the intellectual, social, creative and professional development of women through quality education.
             </p>
           </div>
           <div className="p-8 rounded-xl bg-white border-l-4 border-secondary shadow-md">
             <div className="text-secondary text-sm font-bold uppercase mb-2 tracking-wider">✦ Vision</div>
             <h2 className="text-3xl font-bold mb-4 text-primary">Our Vision</h2>
             <p className="text-foreground leading-relaxed">
-              To be a leading women's university globally, recognized for academic excellence, innovative research, and commitment to creating a more equitable, inclusive society where every woman can achieve her full potential.
+              While maintaining the department’s repute for its teaching, research, and other curricular
+activities, our vision is to develop social and critical awareness for Language and Literature.
+Our focus is to achieve academic excellence and recognition in educational research and
+thereby attracting the maximum number of students while ensuring their growth
+simultaneously.
             </p>
           </div>
         </div>
@@ -51,9 +55,9 @@ export default function HomePage() {
               <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mb-5 font-bold text-primary text-lg">
                 1
               </div>
-              <h3 className="text-2xl font-bold text-primary mb-4">World-Class Library</h3>
+              <h3 className="text-2xl font-bold text-primary mb-4">Flourishing Library</h3>
               <p className="text-foreground/80 leading-relaxed">
-                Access thousands of digital resources and rare collections. Our library houses journals, books, and research papers from across the globe.
+                The Department boasts a well-stocked library with a diverse collection of books in Gujarati, Hindi, Marathi and English, providing students and researchers with valuable resources for academic study, literary exploration and research. The collection also includes certain rare and inaccessible dictionaries and books, adding to the library's academic and literary significance.
               </p>
             </div>
 
@@ -64,7 +68,7 @@ export default function HomePage() {
               </div>
               <h3 className="text-2xl font-bold text-primary mb-4">Distinguished Faculty</h3>
               <p className="text-foreground/80 leading-relaxed">
-                Learn from renowned academics and industry experts. Our faculty members are leaders in their fields with extensive experience.
+                The Department boasts distinguished scholars, poets, critics and academicians whose contributions to Gujarati language and literature have enriched its academic legacy. Through dedicated teaching, research, publications and literary activities, they inspire students and uphold the Department’s commitment to literary excellence and intellectual growth.
               </p>
             </div>
 
@@ -73,9 +77,9 @@ export default function HomePage() {
               <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center mb-5 font-bold text-primary text-lg">
                 3
               </div>
-              <h3 className="text-2xl font-bold text-primary mb-4">Vibrant Campus Life</h3>
+              <h3 className="text-2xl font-bold text-primary mb-4">Vibrant Departmental Life</h3>
               <p className="text-foreground/80 leading-relaxed">
-                Engage in cultural events, workshops, and student activities. Our inclusive community celebrates diversity and creativity.
+                The Gujarati Department fosters a vibrant academic and cultural environment through seminars, conferences, workshops, literary discussions and student activities. Publications, research initiatives and interactions with eminent scholars promote intellectual growth, creative expression and meaningful engagement with Gujarati literature and diverse literary traditions.
               </p>
             </div>
           </div>
@@ -88,7 +92,7 @@ export default function HomePage() {
           <div>
             <h3 className="font-bold mb-4">SNDT University</h3>
             <p className="text-white/80 text-sm">
-              Empowering women through education since 1916
+              Empowering women through education since 1951
             </p>
           </div>
           <div>
