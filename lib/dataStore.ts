@@ -118,11 +118,6 @@ export const DataStore = {
     }))
   },
 
-  getUpcomingEvents: async (): Promise<EventType[]> => {
-    const events = await DataStore.getEvents()
-    return events.filter(e => e.category === "upcoming")
-  },
-
   getEventHighlights: async (): Promise<EventType[]> => {
     const events = await DataStore.getEvents()
     return events.filter(e => e.category === "completed")

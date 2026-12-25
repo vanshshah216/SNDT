@@ -10,3 +10,6 @@ node_modules/
 .env*.local
 .DS_Store
 *.tsbuildinfo
+
+# Source documents dropped into the repo root for content work, not web assets
+/*.docx
