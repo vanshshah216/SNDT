@@ -13,6 +13,25 @@ export default function HomePage() {
       {/* Animated Hero Section */}
       <AnimatedHero />
 
+      {/* Department Video */}
+      <section className="bg-primary py-16">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <h2 className="text-3xl font-bold text-white mb-2">Know Our Gujarati Department</h2>
+          <p className="text-white/80 mb-8">
+            A glimpse into the opportunities and journey of our MA program
+          </p>
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            poster="/videos/gujarati-department-overview-poster.jpg"
+            className="w-full rounded-xl shadow-2xl"
+          >
+            <source src="/videos/gujarati-department-overview.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </section>
+
       {/* Mission & Vision */}
       <section className="bg-muted py-20 relative">
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl -z-10" />
