@@ -2,7 +2,7 @@
 
 import { Navigation } from '@/components/navigation'
 import { useState, useEffect } from 'react'
-import { Calendar, MapPin, X, Play, ArrowLeft, Image as ImageIcon } from 'lucide-react'
+import { Calendar, MapPin, X, Play, ArrowLeft, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react'
 import { DataStore, EventType } from '@/lib/dataStore'
 
 interface ActivityItem {
@@ -44,11 +44,22 @@ const ACTIVITIES: ActivityItem[] = [
 
 type DetailItem = EventType | ActivityItem
 
+interface GalleryViewerState {
+  images: string[]
+  index: number
+}
+
+const THUMB_LIMIT = 8
+
 export default function EventsPage() {
   const [highlightedEvents, setHighlightedEvents] = useState<EventType[]>([])
   const [mounted, setMounted] = useState(false)
-  const [selectedGalleryImage, setSelectedGalleryImage] = useState<string | null>(null)
+  const [galleryViewer, setGalleryViewer] = useState<GalleryViewerState | null>(null)
   const [selectedEvent, setSelectedEvent] = useState<DetailItem | null>(null)
+
+  const openGallery = (images: string[], index: number) => {
+    setGalleryViewer({ images, index })
+  }
 
   useEffect(() => {
     const loadEvents = async () => {
@@ -60,21 +71,32 @@ export default function EventsPage() {
     loadEvents()
   }, [])
 
-  // Handle ESC key to close lightbox and modals
+  // Handle ESC/arrow keys to close or navigate the lightbox and modals
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (selectedGalleryImage) {
-          setSelectedGalleryImage(null)
+        if (galleryViewer) {
+          setGalleryViewer(null)
         } else if (selectedEvent) {
           setSelectedEvent(null)
         }
+        return
+      }
+
+      if (!galleryViewer) return
+
+      if (e.key === 'ArrowRight') {
+        setGalleryViewer((prev) =>
+          prev ? { ...prev, index: Math.min(prev.index + 1, prev.images.length - 1) } : prev
+        )
+      } else if (e.key === 'ArrowLeft') {
+        setGalleryViewer((prev) => (prev ? { ...prev, index: Math.max(prev.index - 1, 0) } : prev))
       }
     }
 
-    window.addEventListener('keydown', handleEsc)
-    return () => window.removeEventListener('keydown', handleEsc)
-  }, [selectedGalleryImage, selectedEvent])
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [galleryViewer, selectedEvent])
 
   if (!mounted) return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50">
@@ -168,19 +190,26 @@ export default function EventsPage() {
                       <div>
                         <p className="text-xs font-bold text-slate-600 mb-2">Photos ({activity.gallery.length})</p>
                         <div className="grid grid-cols-4 gap-1">
-                          {activity.gallery.slice(0, 8).map((img, idx) => (
-                            <button
-                              key={idx}
-                              onClick={() => {
-                                setSelectedEvent(activity)
-                                setSelectedGalleryImage(img)
-                              }}
-                              className="relative w-full aspect-square rounded overflow-hidden border border-slate-300 hover:border-red-500 transition-all hover:scale-110 group/thumb"
-                            >
-                              <img src={img} alt={`Gallery ${idx}`} loading="lazy" className="w-full h-full object-cover" />
-                              <div className="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/40 transition-colors"></div>
-                            </button>
-                          ))}
+                          {activity.gallery.slice(0, THUMB_LIMIT).map((img, idx) => {
+                            const remaining = activity.gallery.length - THUMB_LIMIT
+                            const isLastVisible = idx === THUMB_LIMIT - 1 && remaining > 0
+                            return (
+                              <button
+                                key={idx}
+                                onClick={() => openGallery(activity.gallery, idx)}
+                                className="relative w-full aspect-square rounded overflow-hidden border border-slate-300 hover:border-red-500 transition-all hover:scale-110 group/thumb"
+                              >
+                                <img src={img} alt={`Gallery ${idx}`} loading="lazy" className="w-full h-full object-cover" />
+                                {isLastVisible ? (
+                                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-sm font-bold">
+                                    +{remaining}
+                                  </div>
+                                ) : (
+                                  <div className="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/40 transition-colors"></div>
+                                )}
+                              </button>
+                            )
+                          })}
                         </div>
                       </div>
                     )}
@@ -264,19 +293,26 @@ export default function EventsPage() {
                         <div>
                           <p className="text-xs font-bold text-slate-600 mb-2">Photos ({event.gallery.length})</p>
                           <div className="grid grid-cols-4 gap-1">
-                            {event.gallery.map((img, idx) => (
-                              <button
-                                key={idx}
-                                onClick={() => {
-                                  setSelectedEvent(event)
-                                  setSelectedGalleryImage(img)
-                                }}
-                                className="relative w-full aspect-square rounded overflow-hidden border border-slate-300 hover:border-red-500 transition-all hover:scale-110 group/thumb"
-                              >
-                                <img src={img} alt={`Gallery ${idx}`} loading="lazy" className="w-full h-full object-cover" />
-                                <div className="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/40 transition-colors"></div>
-                              </button>
-                            ))}
+                            {event.gallery.slice(0, THUMB_LIMIT).map((img, idx) => {
+                              const remaining = event.gallery!.length - THUMB_LIMIT
+                              const isLastVisible = idx === THUMB_LIMIT - 1 && remaining > 0
+                              return (
+                                <button
+                                  key={idx}
+                                  onClick={() => openGallery(event.gallery!, idx)}
+                                  className="relative w-full aspect-square rounded overflow-hidden border border-slate-300 hover:border-red-500 transition-all hover:scale-110 group/thumb"
+                                >
+                                  <img src={img} alt={`Gallery ${idx}`} loading="lazy" className="w-full h-full object-cover" />
+                                  {isLastVisible ? (
+                                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-sm font-bold">
+                                      +{remaining}
+                                    </div>
+                                  ) : (
+                                    <div className="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/40 transition-colors"></div>
+                                  )}
+                                </button>
+                              )
+                            })}
                           </div>
                         </div>
                       )}
@@ -392,7 +428,7 @@ export default function EventsPage() {
                           onClick={(e) => {
                             e.preventDefault()
                             e.stopPropagation()
-                            setSelectedGalleryImage(img)
+                            openGallery(selectedEvent.gallery!, idx)
                             const videoElement = document.querySelector('video') as HTMLVideoElement
                             if (videoElement && !videoElement.paused) {
                               videoElement.pause()
@@ -416,15 +452,20 @@ export default function EventsPage() {
         </div>
       )}
 
-      {/* Image Lightbox Viewer */}
-      {selectedGalleryImage && (
-        <div className="fixed inset-0 bg-black/95 z-[110] flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-5xl max-h-[90vh] flex flex-col">
+      {/* Image Slideshow Viewer */}
+      {galleryViewer && (
+        <div
+          className="fixed inset-0 bg-black/95 z-[110] flex items-center justify-center p-4 backdrop-blur-sm"
+          onClick={() => setGalleryViewer(null)}
+        >
+          <div className="relative w-full max-w-5xl max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-white font-bold text-lg flex-1">Gallery Image</h3>
+              <h3 className="text-white font-bold text-lg flex-1">
+                Photo {galleryViewer.index + 1} of {galleryViewer.images.length}
+              </h3>
               <button
-                onClick={() => setSelectedGalleryImage(null)}
+                onClick={() => setGalleryViewer(null)}
                 className="p-2 bg-white/20 hover:bg-white/30 rounded-lg transition text-white"
               >
                 <X size={24} />
@@ -432,17 +473,63 @@ export default function EventsPage() {
             </div>
 
             {/* Image Container */}
-            <div className="flex-1 flex items-center justify-center bg-black/50 rounded-xl overflow-hidden">
+            <div className="relative flex-1 flex items-center justify-center bg-black/50 rounded-xl overflow-hidden">
               <img
-                src={selectedGalleryImage}
-                alt="Lightbox"
+                src={galleryViewer.images[galleryViewer.index]}
+                alt={`Photo ${galleryViewer.index + 1}`}
                 className="max-w-full max-h-full object-contain"
               />
+
+              {galleryViewer.images.length > 1 && (
+                <>
+                  <button
+                    onClick={() =>
+                      setGalleryViewer((prev) =>
+                        prev ? { ...prev, index: Math.max(prev.index - 1, 0) } : prev
+                      )
+                    }
+                    disabled={galleryViewer.index === 0}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-white/20 hover:bg-white/30 disabled:opacity-30 disabled:cursor-not-allowed rounded-full transition text-white"
+                  >
+                    <ChevronLeft size={28} />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setGalleryViewer((prev) =>
+                        prev ? { ...prev, index: Math.min(prev.index + 1, prev.images.length - 1) } : prev
+                      )
+                    }
+                    disabled={galleryViewer.index === galleryViewer.images.length - 1}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-white/20 hover:bg-white/30 disabled:opacity-30 disabled:cursor-not-allowed rounded-full transition text-white"
+                  >
+                    <ChevronRight size={28} />
+                  </button>
+                </>
+              )}
             </div>
 
-            {/* Close Button with ESC hint */}
-            <div className="mt-4 text-center text-white/70 text-sm">
-              Press ESC or click the X button to close
+            {/* Thumbnail Strip */}
+            {galleryViewer.images.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto mt-4 pb-1 justify-center">
+                {galleryViewer.images.map((img, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setGalleryViewer((prev) => (prev ? { ...prev, index: idx } : prev))}
+                    className={`flex-shrink-0 w-14 h-14 rounded-lg overflow-hidden border-2 transition-all ${
+                      idx === galleryViewer.index
+                        ? 'border-white scale-105'
+                        : 'border-white/30 hover:border-white/60'
+                    }`}
+                  >
+                    <img src={img} alt={`Thumbnail ${idx + 1}`} loading="lazy" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Close hint */}
+            <div className="mt-3 text-center text-white/70 text-sm">
+              Use {'\u2190'} {'\u2192'} to navigate · Press ESC or click outside to close
             </div>
           </div>
         </div>
