@@ -458,7 +458,7 @@ export default function EventsPage() {
           className="fixed inset-0 bg-black/95 z-[110] flex items-center justify-center p-4 backdrop-blur-sm"
           onClick={() => setGalleryViewer(null)}
         >
-          <div className="relative w-full max-w-5xl max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+          <div className="relative w-full max-w-5xl h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-white font-bold text-lg flex-1">
@@ -473,11 +473,11 @@ export default function EventsPage() {
             </div>
 
             {/* Image Container */}
-            <div className="relative flex-1 flex items-center justify-center bg-black/50 rounded-xl overflow-hidden">
+            <div className="relative flex-1 bg-black/50 rounded-xl overflow-hidden">
               <img
                 src={galleryViewer.images[galleryViewer.index]}
                 alt={`Photo ${galleryViewer.index + 1}`}
-                className="max-w-full max-h-full object-contain"
+                className="absolute inset-0 w-full h-full object-contain"
               />
 
               {galleryViewer.images.length > 1 && (
