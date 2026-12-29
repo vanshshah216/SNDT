@@ -1,5 +1,6 @@
 import { Navigation } from '@/components/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { TestimonialMarquee } from '@/components/testimonial-marquee'
 import type { TestimonialType } from '@/lib/dataStore'
 
 const FALLBACK_TESTIMONIALS: TestimonialType[] = [
@@ -207,57 +208,7 @@ Today, the Department remains committed to preserving Gujarati literary heritage
           <h2 className="text-4xl font-bold text-center text-primary max-w-6xl mx-auto">Student Testimonials</h2>
         </div>
 
-        {/* Row 1 - Scroll Left to Right (loop back) */}
-        <div className="mb-12 relative">
-          <div className="absolute left-0 top-0 w-20 h-full bg-gradient-to-r from-muted to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 w-20 h-full bg-gradient-to-l from-muted to-transparent z-10 pointer-events-none" />
-          <div className="flex gap-6 animate-scroll-left-infinite">
-            {[...testimonials, ...testimonials].map((item, index) => (
-              <div
-                key={`row1-${index}`}
-                className="flex-shrink-0 w-full md:w-96 bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition"
-              >
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="w-14 h-14 bg-secondary rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-white font-bold text-lg">{item.name.charAt(0)}</span>
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-primary">{item.name}</h3>
-                    <p className="text-sm text-secondary font-semibold">{item.program}</p>
-                    <p className="text-xs text-muted-foreground">{item.company}</p>
-                  </div>
-                </div>
-                <p className="text-foreground text-sm leading-relaxed italic">&quot;{item.testimonial}&quot;</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Row 2 - Scroll Right to Left (loop back) */}
-        <div className="relative">
-          <div className="absolute left-0 top-0 w-20 h-full bg-gradient-to-r from-muted to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 w-20 h-full bg-gradient-to-l from-muted to-transparent z-10 pointer-events-none" />
-          <div className="flex gap-6 animate-scroll-right-infinite">
-            {[...testimonials, ...testimonials].map((item, index) => (
-              <div
-                key={`row2-${index}`}
-                className="flex-shrink-0 w-full md:w-96 bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition"
-              >
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="w-14 h-14 bg-secondary rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-white font-bold text-lg">{item.name.charAt(0)}</span>
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-primary">{item.name}</h3>
-                    <p className="text-sm text-secondary font-semibold">{item.program}</p>
-                    <p className="text-xs text-muted-foreground">{item.company}</p>
-                  </div>
-                </div>
-                <p className="text-foreground text-sm leading-relaxed italic">&quot;{item.testimonial}&quot;</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <TestimonialMarquee testimonials={testimonials} />
       </section>
 
       {/* Footer */}
