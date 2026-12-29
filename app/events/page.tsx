@@ -126,7 +126,7 @@ export default function EventsPage() {
                   {/* Media Side */}
                   <button
                     onClick={() => setSelectedEvent(activity)}
-                    className="relative md:col-span-2 h-56 overflow-hidden bg-slate-900 cursor-pointer group"
+                    className="relative md:col-span-2 min-h-[14rem] h-full overflow-hidden bg-slate-900 cursor-pointer group"
                   >
                     <img
                       src={activity.image}
@@ -211,7 +211,7 @@ export default function EventsPage() {
                     {/* Media Side */}
                     <button
                       onClick={() => setSelectedEvent(event)}
-                      className="relative md:col-span-2 h-56 overflow-hidden bg-slate-900 cursor-pointer group"
+                      className="relative md:col-span-2 min-h-[14rem] h-full overflow-hidden bg-slate-900 cursor-pointer group"
                     >
                       {event.videoUrl ? (
                         <video
