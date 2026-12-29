@@ -10,7 +10,7 @@ export default function AnimatedHero() {
         loop
         playsInline
         preload="metadata"
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 w-full h-full object-contain"
         style={{ width: '100%', height: '100%' }}
       >
         <source
